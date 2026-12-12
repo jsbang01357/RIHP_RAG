@@ -1,5 +1,28 @@
 # RIHP Policy Knowledge Base
 
+[공개 사이트 열기](https://rihp.jisong.dev/) · [다른 프로젝트 보기](https://jisong.dev/projects/?github=1)
+
+**사용 예시**
+
+지역의료 검색 → 발간물별 발췌 → PDF 쪽 번호와 원문 확인
+
+**자료 출처**
+
+의료정책연구원(RIHP)의 공개 발간물입니다. 자동 추출한 문장은 인용 전에 원문 PDF와 대조하세요.
+
+<details>
+<summary>로컬에서 실행하기</summary>
+
+저장소 루트에서 아래 명령을 실행한 다음 [로컬 화면](http://127.0.0.1:8000/)을 엽니다.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 scripts/build_site.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+</details>
+
 의료정책연구원(RIHP) 공개 발간물을 출처 추적 가능한 Markdown 지식베이스와
 재생성 가능한 RAG 코퍼스로 정리하는 비상업적 파일럿입니다.
 
