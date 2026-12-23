@@ -1,10 +1,8 @@
-"""Haystack BM25와 Vertex 의미 검색을 결합한 RIHP 정책 RAG."""
+"""Haystack BM25와 Vertex 의미 검색을 결합한 RIHP 정책 근거 검색."""
 
 from __future__ import annotations
 
 import json
-import logging
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -14,22 +12,12 @@ from haystack.components.joiners import DocumentJoiner
 from haystack.components.retrievers.in_memory import InMemoryBM25Retriever, InMemoryEmbeddingRetriever
 from haystack.document_stores.in_memory import InMemoryDocumentStore
 
-from service.gcp_clients import QwenMaaSGenerator, VertexEmbeddingClient
+from service.gcp_clients import VertexEmbeddingClient
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DOCUMENTS = ROOT / "rag" / "haystack_documents.jsonl"
 DEFAULT_EMBEDDINGS = ROOT / "rag" / "haystack_embeddings.jsonl"
-LOGGER = logging.getLogger(__name__)
-SYSTEM_PROMPT = """당신은 의료정책 자료 탐색 도우미입니다.
-제공된 의료정책연구원 공개 발간물의 기계 추출 본문만 근거로 답하십시오.
-문서에 적힌 내용과 당신의 해석을 구분하고, 근거가 부족하면 모른다고 답하십시오.
-근거 본문에 명시되지 않은 수치, 사례, 원인, 전망을 추가하거나 수치를 임의로 환산하지 마십시오.
-제공되지 않은 근거 번호를 만들지 말고, 각 사실은 실제로 뒷받침하는 번호에만 연결하십시오.
-각 문단 끝에 반드시 [1]처럼 제공된 근거 번호를 표시하십시오.
-발간물 또는 필자의 견해를 의료정책연구원의 공식 입장으로 단정하지 마십시오.
-답변은 자연스러운 한국어로 작성하고 불필요한 한자 혼용을 피하십시오.
-정책 판단이나 직접 인용 전에는 사용자가 연결된 RIHP 원문을 확인하도록 안내하십시오."""
 
 
 @component
@@ -80,8 +68,6 @@ class HybridRagService:
         documents_path: Path = DEFAULT_DOCUMENTS,
         embeddings_path: Path = DEFAULT_EMBEDDINGS,
         embedder: Any | None = None,
-        generator: Any | None = None,
-        generation_enabled: bool | None = None,
     ) -> None:
         documents, embeddings_ready = load_documents(documents_path, embeddings_path)
         if not documents:
@@ -114,11 +100,6 @@ class HybridRagService:
             self.pipeline.connect("query_embedder.embedding", "dense.query_embedding")
             self.pipeline.connect("dense.documents", "joiner.documents")
             self.pipeline.connect("bm25.documents", "joiner.documents")
-
-        enabled = generation_enabled
-        if enabled is None:
-            enabled = os.getenv("RAG_GENERATION_ENABLED", "true").lower() not in {"0", "false", "no"}
-        self.generator = (generator or QwenMaaSGenerator()) if enabled else None
 
     def retrieve(self, query: str, top_k: int = 6) -> list[Document]:
         top_k = min(max(int(top_k), 1), 8)
@@ -170,53 +151,9 @@ class HybridRagService:
             "source_url": meta["source_url"],
         }
 
-    @staticmethod
-    def fallback_answer(sources: list[dict[str, Any]]) -> str:
-        references = ", ".join(
-            f'{source["publication_title"]} PDF {source["pdf_page"]}쪽 [{source["index"]}]'
-            for source in sources[:3]
-        )
-        return f"관련 근거로 {references} 등을 찾았습니다. 아래 발간물과 RIHP 원문을 직접 확인해 주세요."
-
-    def answer(self, query: str, top_k: int = 6) -> dict[str, Any]:
+    def search(self, query: str, top_k: int = 6) -> dict[str, Any]:
         documents = self.retrieve(query, top_k)
-        sources = [self.source_for(document, index) for index, document in enumerate(documents, 1)]
-        mode = "hybrid" if self.pipeline else "bm25"
-        if not sources:
-            return {
-                "answer": "관련된 의료정책 근거를 찾지 못했습니다.",
-                "sources": [],
-                "mode": mode,
-                "generation_status": "not_requested",
-            }
-        if self.generator is None:
-            return {
-                "answer": self.fallback_answer(sources),
-                "sources": sources,
-                "mode": mode,
-                "generation_status": "disabled",
-            }
-
-        context = "\n\n".join(
-            f'[{source["index"]}] {source["publication_title"]} · {source["section_title"]} '
-            f'· PDF {source["pdf_page"]}쪽\n{source["content"]}'
-            for source in sources
-        )
-        user_prompt = (
-            f"질문: {query}\n\n근거 본문:\n{context}\n\n"
-            "근거 본문에 명시된 사실만 사용해 한국어로 간결하게 답하고, "
-            "서로 다른 관점이 있으면 구분해서 설명하세요. 계산이나 추정은 하지 마세요."
-        )
-        try:
-            answer = self.generator.generate(SYSTEM_PROMPT, user_prompt)
-            generation_status = "generated"
-        except Exception:
-            LOGGER.exception("Vertex generation failed; returning retrieval-only fallback")
-            answer = self.fallback_answer(sources)
-            generation_status = "unavailable"
         return {
-            "answer": answer,
-            "sources": sources,
-            "mode": mode,
-            "generation_status": generation_status,
+            "sources": [self.source_for(document, index) for index, document in enumerate(documents, 1)],
+            "mode": "hybrid" if self.pipeline else "bm25",
         }

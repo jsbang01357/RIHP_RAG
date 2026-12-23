@@ -47,7 +47,6 @@ const elements = {
   ragAnswer: document.querySelector("#ragAnswer"),
   ragMode: document.querySelector("#ragMode"),
   ragStatus: document.querySelector("#ragStatus"),
-  ragText: document.querySelector("#ragText"),
   ragSources: document.querySelector("#ragSources"),
 };
 
@@ -151,24 +150,22 @@ function publicationCard(group, terms, searchTerms) {
     </article>`;
 }
 
-function clearRagAnswer() {
+function clearEvidence() {
   state.ragRequestId += 1;
   state.ragController?.abort();
   state.ragController = null;
   elements.ragAnswer.hidden = true;
   elements.ragStatus.textContent = "";
-  elements.ragText.textContent = "";
   elements.ragSources.replaceChildren();
 }
 
-function renderRagAnswer(payload) {
+function renderEvidence(payload) {
   const hybrid = payload.mode === "hybrid";
   elements.ragMode.textContent = hybrid ? "Haystack BM25 + Vertex 의미 검색" : "Haystack BM25 검색";
-  elements.ragStatus.textContent = payload.generation_status === "generated"
-    ? "공개 발간물의 기계 추출 본문에 근거한 AI 답변입니다."
-    : "AI 문장 생성 없이 관련 근거를 우선 표시했습니다.";
-  elements.ragText.innerHTML = escapeHtml(payload.answer || "답변을 만들지 못했습니다.")
-    .replaceAll("\n", "<br />");
+  const count = payload.sources?.length || 0;
+  elements.ragStatus.textContent = count
+    ? `질문과 관련된 발간물 페이지 ${count}곳을 찾았습니다.`
+    : "관련된 의료정책 근거를 찾지 못했습니다.";
   elements.ragSources.innerHTML = (payload.sources || []).map((source) => {
     const sourceUrl = safeLink(source.source_url);
     const authors = source.authors?.length ? source.authors.join(" · ") : "";
@@ -187,10 +184,10 @@ function renderRagAnswer(payload) {
   }).join("");
 }
 
-async function requestRagAnswer(query) {
+async function requestEvidence(query) {
   const trimmed = query.trim();
   if (trimmed.length < 2) {
-    clearRagAnswer();
+    clearEvidence();
     return;
   }
   state.ragController?.abort();
@@ -199,8 +196,7 @@ async function requestRagAnswer(query) {
   const requestId = ++state.ragRequestId;
   elements.ragAnswer.hidden = false;
   elements.ragMode.textContent = "Haystack BM25 + Vertex 의미 검색";
-  elements.ragStatus.textContent = "관련 발간물을 찾고 근거 답변을 만들고 있습니다…";
-  elements.ragText.textContent = "";
+  elements.ragStatus.textContent = "관련 발간물을 찾고 있습니다…";
   elements.ragSources.replaceChildren();
   try {
     const response = await fetch("/api/rag", {
@@ -212,13 +208,12 @@ async function requestRagAnswer(query) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
     if (requestId !== state.ragRequestId) return;
-    renderRagAnswer(payload);
+    renderEvidence(payload);
   } catch (error) {
     if (controller.signal.aborted || requestId !== state.ragRequestId) return;
     elements.ragStatus.textContent = error.message === "HTTP 429"
       ? "질문이 잠시 몰렸습니다. 잠시 후 다시 시도해 주세요. 아래 본문 검색은 그대로 사용할 수 있습니다."
-      : "AI 근거 답변에 연결하지 못했습니다. 아래 브라우저 본문 검색은 그대로 사용할 수 있습니다.";
-    elements.ragText.textContent = "";
+      : "근거 검색에 연결하지 못했습니다. 아래 브라우저 본문 검색은 그대로 사용할 수 있습니다.";
   }
 }
 
@@ -293,7 +288,7 @@ function setView(view, { updateAddress = true, push = false, scroll = true } = {
 
 function updateQuery(value, pushState = true, syncInput = true) {
   const nextQuery = value.trim();
-  if (nextQuery !== state.query) clearRagAnswer();
+  if (nextQuery !== state.query) clearEvidence();
   state.query = nextQuery;
   if (syncInput) elements.input.value = value;
   if (pushState) {
@@ -325,7 +320,7 @@ elements.form.addEventListener("submit", (event) => {
   event.preventDefault();
   setView("search", { scroll: false });
   updateQuery(elements.input.value, true, false);
-  requestRagAnswer(state.query);
+  requestEvidence(state.query);
 });
 
 let debounce;
@@ -366,7 +361,7 @@ elements.clear.addEventListener("click", () => {
 document.querySelectorAll("[data-query]").forEach((button) => {
   button.addEventListener("click", () => {
     updateQuery(button.dataset.query || "");
-    requestRagAnswer(state.query);
+    requestEvidence(state.query);
     elements.ragAnswer.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });

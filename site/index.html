@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="의료정책연구원 공개 PDF를 Haystack 하이브리드 RAG로 탐색하고 발간물·페이지 근거가 있는 답변을 제공하는 도구"
+      content="의료정책연구원 공개 PDF를 Haystack 하이브리드 검색으로 탐색하고 발간물·페이지 근거를 찾아 주는 도구"
     />
     <meta name="theme-color" content="#172724" />
     <title>RIHP Policy Finder</title>
-    <link rel="stylesheet" href="./styles.css?v=20261223-jds-1" />
-    <script type="module" src="./app.js?v=20260714-sidebar-1"></script>
+    <link rel="stylesheet" href="./styles.css?v=20261223-search-1" />
+    <script type="module" src="./app.js?v=20261223-search-1"></script>
   </head>
   <body>
     <a class="j-skip" href="#main">본문으로 건너뛰기</a>
@@ -53,7 +53,7 @@
               <h1 id="hero-title">궁금한 의료정책을<br /><em>PDF 근거까지.</em></h1>
               <p class="hero-copy">
                 RIHP 공개 발간물의 제목만 찾지 않습니다. PDF 본문을 직접 검색하고,
-                Haystack과 Vertex AI가 발간물·페이지 근거를 묶어 답합니다.
+                Haystack과 Vertex AI가 관련 발간물·페이지 근거를 찾아 줍니다.
               </p>
 
               <form id="searchForm" class="search-panel" role="search">
@@ -103,14 +103,13 @@
               <section id="ragAnswer" class="rag-answer" aria-labelledby="ragAnswerTitle" hidden>
                 <div class="rag-answer-head">
                   <div>
-                    <span>HAYSTACK HYBRID RAG</span>
-                    <h3 id="ragAnswerTitle">의료정책 근거 답변</h3>
+                    <span>HAYSTACK HYBRID SEARCH</span>
+                    <h3 id="ragAnswerTitle">관련 발간물 근거</h3>
                   </div>
                   <p id="ragMode">Haystack BM25 + Vertex 의미 검색</p>
                 </div>
                 <p id="ragStatus" class="rag-status" aria-live="polite"></p>
-                <div id="ragText" class="rag-text"></div>
-                <div id="ragSources" class="rag-sources" aria-label="AI 답변 근거 발간물"></div>
+                <div id="ragSources" class="rag-sources" aria-label="관련 발간물 근거 목록"></div>
               </section>
 
               <div class="result-summary" aria-live="polite">
@@ -137,15 +136,15 @@
             <div class="capability-grid" aria-label="탐색 기능">
               <article><span>01</span><h2>PDF 본문 전체</h2><p>홈페이지 제목 검색을 넘어 보고서와 계간지 안의 문장을 직접 찾습니다.</p></article>
               <article><span>02</span><h2>발간물 묶음</h2><p>같은 문서의 여러 청크를 발간물과 PDF 페이지 기준으로 정리합니다.</p></article>
-              <article><span>03</span><h2>페이지 출처</h2><p>검색 결과와 AI 답변에 물리 PDF 페이지와 공식 게시물 링크를 남깁니다.</p></article>
-              <article><span>04</span><h2>질문형 RAG</h2><p>BM25와 Vertex 의미 검색을 결합하고 근거 번호가 있는 답변을 만듭니다.</p></article>
+              <article><span>03</span><h2>페이지 출처</h2><p>검색 결과마다 물리 PDF 페이지와 공식 게시물 링크를 남깁니다.</p></article>
+              <article><span>04</span><h2>질문형 검색</h2><p>BM25와 Vertex 의미 검색을 결합해 질문과 관련된 페이지를 찾습니다.</p></article>
             </div>
 
             <section class="method-card" aria-labelledby="method-title">
-              <div><p class="eyebrow">HOW IT WORKS</p><h2 id="method-title">검색은 가볍게,<br />답변은 근거 중심으로.</h2></div>
+              <div><p class="eyebrow">HOW IT WORKS</p><h2 id="method-title">검색은 가볍게,<br />확인은 원문으로.</h2></div>
               <div class="method-list">
                 <p><strong>브라우저 검색</strong><span>다운로드된 인덱스에서 빠르게 본문을 찾습니다.</span></p>
-                <p><strong>Cloud Run RAG</strong><span>질문 임베딩만 생성해 운영비와 응답 지연을 줄입니다.</span></p>
+                <p><strong>Cloud Run 검색</strong><span>질문 임베딩만 생성해 운영비와 응답 지연을 줄입니다.</span></p>
                 <p><strong>RIHP 원문</strong><span>정책 판단과 직접 인용은 공식 게시물에서 다시 확인합니다.</span></p>
               </div>
             </section>
@@ -189,7 +188,7 @@
 
             <div class="guide-steps">
               <article><strong>1</strong><div><h2>질문하거나 검색하기</h2><p>일반 문장이나 관심 키워드를 입력합니다.</p></div></article>
-              <article><strong>2</strong><div><h2>PDF 페이지 읽기</h2><p>AI 답변 아래 근거 카드와 발간물별 일치 페이지를 확인합니다.</p></div></article>
+              <article><strong>2</strong><div><h2>PDF 페이지 읽기</h2><p>질문 아래 근거 카드와 발간물별 일치 페이지를 확인합니다.</p></div></article>
               <article><strong>3</strong><div><h2>RIHP 원문 확인하기</h2><p>정책 판단과 인용 전에는 공식 게시물과 PDF를 직접 대조합니다.</p></div></article>
             </div>
 
@@ -204,7 +203,7 @@
         </main>
 
         <footer>
-          <p>RIHP Policy Knowledge Base · source-traceable Haystack RAG</p>
+          <p>RIHP Policy Knowledge Base · source-traceable Haystack search</p>
           <p>원문 저작권은 각 저작자와 대한의사협회 의료정책연구원에 있습니다.</p>
         </footer>
       </div>

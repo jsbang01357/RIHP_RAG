@@ -173,8 +173,7 @@ main { max-width: 1220px; min-height: calc(100vh - 90px); margin: auto; padding:
 .rag-answer-head h3 { margin: 8px 0 0; color: white; font-size: 28px; letter-spacing: -0.03em; }
 .rag-answer-head > p { margin: 0; color: #a9bfba; font-size: 12px; }
 .rag-status { margin: 22px 0 0; color: #a9bfba; font-size: 13px; }
-.rag-text { margin-top: 14px; color: #f4f0e8; font: 400 17px/1.9 Georgia, "Noto Serif KR", serif; overflow-wrap: anywhere; }
-.rag-sources { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rag-sources { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .rag-source { min-width: 0; padding: 17px; border: 1px solid rgba(196, 224, 218, 0.2); border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
 .rag-source-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rag-source-head span { color: #9ed7cc; font-weight: 850; }
