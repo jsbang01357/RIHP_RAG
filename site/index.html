@@ -9,13 +9,14 @@
     />
     <meta name="theme-color" content="#172724" />
     <title>RIHP Policy Finder</title>
-    <link rel="stylesheet" href="./styles.css?v=20260714-sidebar-1" />
+    <link rel="stylesheet" href="./styles.css?v=20261223-jds-1" />
     <script type="module" src="./app.js?v=20260714-sidebar-1"></script>
   </head>
   <body>
+    <a class="j-skip" href="#main">본문으로 건너뛰기</a>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="./" aria-label="RIHP Policy Finder 홈">
+        <a class="brand" href="./">
           <span class="brand-mark" aria-hidden="true">R</span>
           <span>
             <strong>RIHP Policy Finder</strong>
@@ -45,7 +46,7 @@
       </aside>
 
       <div class="page-shell">
-        <main>
+        <main id="main" tabindex="-1">
           <div data-view-panel="search">
             <section class="hero" aria-labelledby="hero-title">
               <p class="eyebrow">SOURCE-TRACEABLE POLICY SEARCH</p>
