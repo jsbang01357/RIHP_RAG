@@ -1,4 +1,4 @@
-"""RIHP Policy Finder Cloud Run 웹·RAG API."""
+"""RIHP Policy Finder Cloud Run 웹·근거 검색 API."""
 
 from __future__ import annotations
 
@@ -75,7 +75,6 @@ def health() -> dict[str, object]:
         "service": "rihp-rag",
         "haystack_documents": service.document_count,
         "embeddings_ready": service.embeddings_ready,
-        "generation_enabled": service.generator is not None,
     }
 
 
@@ -84,10 +83,10 @@ async def rag(payload: RagRequest, request: Request) -> dict[str, object]:
     if not rate_limiter.allow(client_key(request)):
         raise HTTPException(status_code=429, detail="잠시 후 다시 질문해 주세요.")
     try:
-        return await run_in_threadpool(rag_service().answer, payload.query.strip(), payload.top_k)
+        return await run_in_threadpool(rag_service().search, payload.query.strip(), payload.top_k)
     except Exception as error:
         LOGGER.exception("RIHP RAG request failed")
-        raise HTTPException(status_code=503, detail="RAG 검색을 완료하지 못했습니다.") from error
+        raise HTTPException(status_code=503, detail="근거 검색을 완료하지 못했습니다.") from error
 
 
 app.mount("/", StaticFiles(directory=SITE, html=True), name="site")

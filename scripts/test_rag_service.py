@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""네트워크 없이 Haystack 하이브리드 검색·중복 제거·인용을 검사한다."""
+"""네트워크 없이 Haystack 하이브리드 검색·중복 제거를 검사한다."""
 
 from __future__ import annotations
 
 import json
-import logging
 import sys
 import tempfile
 from pathlib import Path
@@ -20,20 +19,6 @@ from service.main import InMemoryRateLimiter
 class FakeEmbedder:
     def embed_query(self, text: str) -> list[float]:
         return [1.0, 0.0, 0.0] if "지역" in text else [0.0, 1.0, 0.0]
-
-
-class FakeGenerator:
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        assert "공식 입장" in system_prompt
-        assert "임의로 환산" in system_prompt
-        assert "계산이나 추정은 하지 마세요" in user_prompt
-        assert "[1]" in user_prompt
-        return "지역의료 정책 근거를 확인했습니다. [1]"
-
-
-class FailingGenerator:
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        raise RuntimeError("temporary error")
 
 
 def document(identifier: str, page: int, content: str, vector: list[float]) -> tuple[dict, dict]:
@@ -82,35 +67,20 @@ def main() -> int:
             docs_path,
             embeddings_path,
             embedder=FakeEmbedder(),
-            generator=FakeGenerator(),
         )
-        result = service.answer("지역의료 인력 배치는 어떻게 해야 하나", 3)
-        fallback_service = HybridRagService(
-            docs_path,
-            embeddings_path,
-            embedder=FakeEmbedder(),
-            generator=FailingGenerator(),
-        )
-        logging.disable(logging.CRITICAL)
-        try:
-            fallback = fallback_service.answer("지역의료", 3)
-        finally:
-            logging.disable(logging.NOTSET)
+        result = service.search("지역의료 인력 배치는 어떻게 해야 하나", 3)
 
     assert service.embeddings_ready is True
     assert result["mode"] == "hybrid"
-    assert result["generation_status"] == "generated"
-    assert "[1]" in result["answer"]
+    assert set(result) == {"sources", "mode"}
     pages = [source["pdf_page"] for source in result["sources"]]
     assert len(pages) == len(set(pages)) == 2
     assert result["sources"][0]["source_url"].startswith("https://rihp.re.kr/")
-    assert fallback["generation_status"] == "unavailable"
-    assert "PDF" in fallback["answer"]
     limiter = InMemoryRateLimiter(limit=2, window_seconds=60)
     assert limiter.allow("client") is True
     assert limiter.allow("client") is True
     assert limiter.allow("client") is False
-    print("OK: Haystack 하이브리드 검색 · 페이지 중복 제거 · Qwen 인용 경로 검증 완료")
+    print("OK: Haystack 하이브리드 검색 · 페이지 중복 제거 · 원문 출처 검증 완료")
     return 0
 
 

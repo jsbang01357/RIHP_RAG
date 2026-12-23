@@ -50,7 +50,7 @@ deploy_service() {
     --image "$IMAGE" --service-account "$runtime_sa" --allow-unauthenticated \
     --cpu 1 --memory 1Gi --concurrency 20 --timeout 180s \
     --min 0 --max 2 --min-instances 0 --max-instances 2 \
-    --set-env-vars="GOOGLE_CLOUD_PROJECT=${PROJECT_ID},RAG_GENERATION_ENABLED=true,RAG_MAX_TOKENS=700,RAG_RATE_LIMIT=12,RAG_RATE_WINDOW_SECONDS=600,VERTEX_EMBEDDING_LOCATION=us-central1,VERTEX_EMBEDDING_MODEL=text-multilingual-embedding-002,VERTEX_EMBEDDING_DIMENSIONS=256"
+    --set-env-vars="GOOGLE_CLOUD_PROJECT=${PROJECT_ID},RAG_RATE_LIMIT=12,RAG_RATE_WINDOW_SECONDS=600,VERTEX_EMBEDDING_LOCATION=us-central1,VERTEX_EMBEDDING_MODEL=text-multilingual-embedding-002,VERTEX_EMBEDDING_DIMENSIONS=256"
 }
 
 case "$ACTION" in

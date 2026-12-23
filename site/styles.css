@@ -173,8 +173,7 @@ main { max-width: 1220px; min-height: calc(100vh - 90px); margin: auto; padding:
 .rag-answer-head h3 { margin: 8px 0 0; color: white; font-size: 28px; letter-spacing: -0.03em; }
 .rag-answer-head > p { margin: 0; color: #a9bfba; font-size: 12px; }
 .rag-status { margin: 22px 0 0; color: #a9bfba; font-size: 13px; }
-.rag-text { margin-top: 14px; color: #f4f0e8; font: 400 17px/1.9 Georgia, "Noto Serif KR", serif; overflow-wrap: anywhere; }
-.rag-sources { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rag-sources { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .rag-source { min-width: 0; padding: 17px; border: 1px solid rgba(196, 224, 218, 0.2); border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
 .rag-source-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rag-source-head span { color: #9ed7cc; font-weight: 850; }
@@ -210,7 +209,7 @@ main { max-width: 1220px; min-height: calc(100vh - 90px); margin: auto; padding:
 .page-hit h4 { margin: 1px 0 0; font-size: 16px; }
 .hit-byline { margin: 6px 0 9px 75px; color: var(--muted); font-size: 12px; }
 .excerpt { margin: 0; color: #3f514d; font: 400 15px/1.7 Georgia, "Noto Serif KR", serif; }
-.additional-pages { margin: 0; padding: 14px 25px; color: #66746f; border-top: 1px solid #e1e6e2; background: #eef3ef; font-size: 12px; }
+.additional-pages { margin: 0; padding: 14px 25px; color: #56645f; border-top: 1px solid #e1e6e2; background: #eef3ef; font-size: 12px; }
 .additional-pages strong { margin-right: 8px; color: var(--teal-dark); }
 mark { padding: 0 2px; color: inherit; background: #ffe3a3; }
 .empty-state { padding: 68px 24px; color: var(--muted); border: 1px dashed #c5cec9; border-radius: 16px; text-align: center; }

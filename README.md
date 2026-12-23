@@ -24,7 +24,7 @@
 - `qa/extraction-report.csv`: 손상, 빈 페이지, 표, 중복 글자 검사
 - `scripts/`: 변환 및 검증 코드
 - `service/`: FastAPI·Haystack 하이브리드 RAG API
-- `site/`: 브라우저 본문 검색과 RAG 답변 화면
+- `site/`: 브라우저 본문 검색과 근거 검색 화면
 - `deploy/`: GCP 리소스·Cloud Run 배포 스크립트
 - `tasks/`: 작업 기록과 교훈
 
@@ -73,9 +73,8 @@ Git 커밋에서 제외됩니다.
 
 질문형 검색은 Cloud Run의 Haystack 서비스가 처리합니다. BM25와 Vertex
 `text-multilingual-embedding-002` 256차원 의미 검색을 reciprocal rank fusion으로
-결합하고, 같은 발간물·PDF 페이지를 한 번만 남깁니다. Qwen3-Next 80B는 검색된
-본문만 근거로 답하고 문단마다 `[1]` 형태의 근거 번호를 붙입니다. 생성 모델에 장애가
-있어도 관련 발간물과 PDF 페이지는 반환합니다.
+결합하고, 같은 발간물·PDF 페이지를 한 번만 남깁니다. AI가
+답변 문장을 쓰지 않고, 관련 발간물과 PDF 페이지, RIHP 원문 링크만 보여줍니다.
 
 문서 임베딩은 코퍼스가 바뀔 때 한 번 생성해 컨테이너에 포함하고, 운영 요청에서는
 질의 임베딩만 Vertex에 요청합니다.
@@ -98,12 +97,11 @@ RIHP는 외부 사이트에서 게시판 상세 URL로 바로 이동하면 홈�
 ## GCP 운영 구조
 
 - Cloud Run `rihp-rag` (`asia-northeast1`): FastAPI, 정적 사이트, Haystack RAG
-- Vertex AI: 질의 임베딩과 Qwen3-Next 80B 근거 답변
+- Vertex AI: 질의 임베딩
 - Artifact Registry `rihp-rag`: Cloud Run 컨테이너
 - 서비스 계정 `rihp-rag-runtime`: Vertex AI 호출 전용
 
-Cloud Run은 최소 인스턴스 0, 최대 인스턴스 2로 제한합니다. 답변은 700토큰으로
-제한하고 인스턴스별 요청 빈도 제한을 두어 공개 API의 과도한 비용 발생을 줄입니다.
+Cloud Run은 최소 인스턴스 0, 최대 인스턴스 2로 제한하고, 인스턴스별 요청 빈도 제한을 두어 공개 API의 과도한 비용 발생을 줄입니다.
 
 ```bash
 ./deploy/gcp.sh all
@@ -119,7 +117,7 @@ Cloud Run은 최소 인스턴스 0, 최대 인스턴스 2로 제한합니다. �
 
 ## 비상 정적 배포
 
-Cloudflare Pages는 AI 답변 API에 장애가 생겼을 때도 브라우저 본문 검색을 유지하는
+Cloudflare Pages는 근거 검색 API에 장애가 생겼을 때도 브라우저 본문 검색을 유지하는
 비상 정적 배포로 남깁니다.
 
 ```bash
