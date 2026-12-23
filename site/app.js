@@ -102,7 +102,7 @@ function excerptFor(text, terms) {
 function pageHit(item, terms, searchTerms) {
   const authors = item.authors?.length ? item.authors.join(" · ") : "";
   return `
-    <section class="page-hit" aria-label="PDF ${escapeHtml(item.pdf_page)}쪽">
+    <section class="page-hit">
       <div class="page-hit-head">
         <span class="page-number">PDF ${escapeHtml(item.pdf_page)}쪽</span>
         <h4>${highlight(item.title, terms)}</h4>
